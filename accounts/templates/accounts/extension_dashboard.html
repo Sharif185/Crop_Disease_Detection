@@ -1,0 +1,194 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Extension Worker Dashboard</h2>
+    
+    <!-- Disease Analytics Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4>Regional Disease Analytics</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Disease Distribution</h5>
+                    <canvas id="diseaseChart" height="300"></canvas>
+                </div>
+                <div class="col-md-6">
+                    <h5>Disease Trends Over Time</h5>
+                    <canvas id="trendChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Case Management Section -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4>Farmer Cases</h4>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Location</th>
+                        <th>Crop</th>
+                        <th>Disease</th>
+                        <th>Date</th>
+                        <th>Recommendations</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr>
+                        <td>{{ case.farmer.username }}</td>
+                        <td>{{ case.latitude|floatformat:2 }}, {{ case.longitude|floatformat:2 }}</td>
+                        <td>{{ case.crop_type }}</td>
+                        <td>{{ case.disease }}</td>
+                        <td>{{ case.timestamp|date:"M d" }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info view-recommendations" data-case-id="{{ case.id }}">
+                                View
+                            </button>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success save-case" data-case-id="{{ case.id }}">
+                                Save to Analytics
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">No cases available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Recommendations Modal -->
+    <div class="modal fade" id="recommendationsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Case Recommendations</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="recommendationsContent">
+                    <!-- Filled dynamically by JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for charts and dynamic content -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Initialize disease distribution chart
+const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+const diseaseChart = new Chart(diseaseCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ disease_labels|safe }},
+        datasets: [{
+            data: {{ disease_counts|safe }},
+            backgroundColor: [
+                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'right',
+            }
+        }
+    }
+});
+
+// Initialize trends chart
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_dates|safe }},
+        datasets: [
+            {
+                label: 'Blight Cases',
+                data: {{ blight_data|safe }},
+                borderColor: '#FF6384',
+                tension: 0.1
+            },
+            {
+                label: 'Mildew Cases',
+                data: {{ mildew_data|safe }},
+                borderColor: '#36A2EB',
+                tension: 0.1
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Handle view recommendations
+document.querySelectorAll('.view-recommendations').forEach(button => {
+    button.addEventListener('click', function() {
+        const caseId = this.getAttribute('data-case-id');
+        
+        fetch(`/api/case-recommendations/${caseId}/`)
+            .then(response => response.json())
+            .then(data => {
+                let html = '<ul>';
+                data.recommendations.forEach(item => {
+                    html += `<li>${item}</li>`;
+                });
+                html += '</ul>';
+                
+                document.getElementById('recommendationsContent').innerHTML = html;
+                const modal = new bootstrap.Modal(document.getElementById('recommendationsModal'));
+                modal.show();
+            });
+    });
+});
+
+// Handle save case to analytics
+document.querySelectorAll('.save-case').forEach(button => {
+    button.addEventListener('click', function() {
+        const caseId = this.getAttribute('data-case-id');
+        
+        fetch(`/api/save-case/${caseId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Case saved to analytics successfully!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

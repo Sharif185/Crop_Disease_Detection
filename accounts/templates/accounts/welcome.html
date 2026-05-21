@@ -1,0 +1,260 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Hero section styling */
+    .hero-section {
+        position: relative;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .hero-slides {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-slide {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transform: scale(1.05);
+        transition: opacity 1.5s ease-in-out, transform 8s linear;
+        z-index: 1;
+        will-change: opacity, transform;
+    }
+
+    .hero-slide.active {
+        opacity: 1;
+        transform: scale(1);
+        z-index: 2;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .hero-slide {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 3;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 4;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    /* Card styling */
+    .transparent-card {
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .transparent-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Button styling */
+    .action-btn {
+        padding: 12px 24px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer styling */
+    .site-footer {
+        background-color: #343a40;
+        color: white;
+        padding: 3rem 0 2rem;
+        margin-top: auto;
+    }
+
+    .footer-link {
+        color: #adb5bd;
+        transition: color 0.3s ease;
+    }
+
+    .footer-link:hover {
+        color: white;
+        text-decoration: none;
+    }
+
+    /* Typography */
+    .display-4 {
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .lead {
+        font-size: 1.25rem;
+        font-weight: 300;
+        margin-bottom: 2rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .display-4 {
+            font-size: 2.5rem;
+        }
+        
+        .lead {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<div class="hero-section">
+    <div class="hero-slides" id="heroSlides">
+        <!-- Slides will be inserted here by JavaScript -->
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <div class="text-center">
+            <h1 class="display-4">Welcome to Disease Detect System</h1>
+            <p class="lead">Advanced plant disease identification with expert recommendations</p>
+            <hr class="my-4 bg-light" style="width: 60%; margin: 2rem auto;">
+            
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card transparent-card">
+                        <div class="card-body py-4">
+                            <h4 class="mb-4 text-white" style="font-weight: 500;">Get Started</h4>
+                            
+                            <a href="{% url 'login' %}" class="btn btn-primary action-btn btn-block mb-3">
+                                <i class="fas fa-sign-in-alt mr-2"></i> Login
+                            </a>
+                            
+                            <a href="{% url 'register' %}" class="btn btn-success action-btn btn-block">
+                                <i class="fas fa-user-plus mr-2"></i> Register
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="mb-3">About Us</h5>
+                <p class="mb-0">Helping farmers detect plant diseases early for better crop yields.</p>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="mb-3">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{% url 'login' %}" class="footer-link">Login</a></li>
+                    <li class="mb-2"><a href="{% url 'register' %}" class="footer-link">Register</a></li>
+                    <li><a href="#" class="footer-link">Contact Support</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5 class="mb-3">Contact</h5>
+                <address class="mb-0">
+                    <i class="fas fa-map-marker-alt mr-2"></i> 123 Wandegeya Road<br>
+                    <span class="ml-4">Makerere Main Campus</span><br>
+                    <i class="fas fa-phone mr-2"></i> +256 456 7890<br>
+                    <i class="fas fa-envelope mr-2"></i> Aricure@diseasedetect.com
+                </address>
+            </div>
+        </div>
+        <hr class="bg-light my-4">
+        <div class="text-center">
+            <p class="mb-0">&copy; {% now "Y" %} Disease Detect System. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Background slides setup
+    const images = [
+        "{% static 'images/backgrounds/bg1.jpg' %}",
+        "{% static 'images/backgrounds/bg2.jpg' %}",
+        "{% static 'images/backgrounds/bg3.jpg' %}",
+        "{% static 'images/backgrounds/bg4.jpg' %}"
+    ];
+    
+    const heroSlides = document.getElementById('heroSlides');
+    
+    // Preload images for smoother transitions
+    function preloadImages() {
+        images.forEach(img => {
+            new Image().src = img;
+        });
+    }
+    
+    // Create slide elements
+    function createSlides() {
+        images.forEach((image, index) => {
+            const slide = document.createElement('div');
+            slide.className = `hero-slide ${index === 0 ? 'active' : ''}`;
+            slide.style.backgroundImage = `url(${image})`;
+            heroSlides.appendChild(slide);
+        });
+    }
+    
+    // Initialize slideshow
+    preloadImages();
+    createSlides();
+    
+    // Slide transition logic
+    const slides = document.querySelectorAll('.hero-slide');
+    let currentSlide = 0;
+    
+    function changeSlide() {
+        // Remove active class from current slide
+        slides[currentSlide].classList.remove('active');
+        
+        // Move to next slide
+        currentSlide = (currentSlide + 1) % slides.length;
+        
+        // Add active class to new slide
+        slides[currentSlide].classList.add('active');
+    }
+    
+    // Start slideshow with 5 second intervals
+    setInterval(changeSlide, 5000);
+    
+    // Add slight parallax effect on scroll
+    window.addEventListener('scroll', function() {
+        const scrollPosition = window.pageYOffset;
+        heroSlides.style.transform = `translateY(${scrollPosition * 0.4}px)`;
+    });
+</script>
+{% endblock %}
